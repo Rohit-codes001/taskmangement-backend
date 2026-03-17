@@ -85,11 +85,12 @@ let add = async (req, res) => {
 
     try {
 
-        let { title, discription, status } = req.body
+        let { title, discription, status  } = req.body
         let newtask = new taskmodel({
             title,
             discription,
-            status
+            status,
+            userId : req.userId
         })
         await newtask.save()
         res.json({ success: true, message: "Task added" })
@@ -104,8 +105,13 @@ let add = async (req, res) => {
 let list = async (req, res) => {
 
     try {
-
-        let alltask = await taskmodel.find()
+        let userId = req.userId
+        let page = (req.query.page) || 1
+        let limit = (req.query.limit) || 8
+        let startIndex = (page - 1) * limit
+        
+        
+        let alltask = await taskmodel.find({userId}).skip(startIndex).limit(limit)
         res.json({ success: true, alltask })
     }
     catch (err) {
@@ -146,6 +152,7 @@ let deleteTask = async (req, res) => {
 
     try {
         let { taskId } = req.body
+        
         await taskmodel.findByIdAndDelete(taskId)
         res.json({ success: true, messsage: "Task delted" })
 
